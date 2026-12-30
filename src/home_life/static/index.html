@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Home Life</title>
+    <link rel="icon" href="data:,">
+    <!-- URLs stay relative so the app also works below a Home Assistant ingress path. -->
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Home Life</h1>
+
+      <form id="add-form">
+        <input id="title" name="title" aria-label="New task" placeholder="What needs doing?"
+               maxlength="200" autocomplete="off" required>
+        <button type="submit">Add</button>
+      </form>
+      <p id="error" role="alert" hidden></p>
+
+      <section aria-labelledby="open-heading">
+        <h2 id="open-heading">Open <span id="open-count"></span></h2>
+        <ul id="open-tasks"></ul>
+        <p id="open-empty" class="empty" hidden>Nothing to do.</p>
+      </section>
+
+      <section id="completed-section" aria-labelledby="completed-heading" hidden>
+        <h2 id="completed-heading">Completed <span id="completed-count"></span></h2>
+        <ul id="completed-tasks"></ul>
+      </section>
+    </main>
+  </body>
+</html>

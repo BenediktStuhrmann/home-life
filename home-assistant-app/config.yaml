@@ -1,0 +1,19 @@
+name: Home Life
+version: "0.1.0"
+slug: home_life
+description: Self-hosted household task list
+arch:
+  - aarch64 # Home Assistant Yellow
+  - amd64
+startup: application
+boot: auto
+# Stop the app during backups so the SQLite file is copied in a consistent state.
+backup: cold
+
+ingress: true
+# To change the port, edit ingress_port and HOME_LIFE_PORT together.
+ingress_port: 8099
+environment:
+  HOME_LIFE_PORT: "8099"
+panel_icon: mdi:home-heart
+panel_title: Home Life

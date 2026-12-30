@@ -1,0 +1,133 @@
+:root {
+  --background: light-dark(#f5f6f4, #171a18);
+  --surface: light-dark(#ffffff, #222724);
+  --border: light-dark(#cfd5d0, #3d4540);
+  --text: light-dark(#1d2420, #e8ece9);
+  --muted: light-dark(#5b665f, #a3aea7);
+  --accent: light-dark(#2b6b4b, #7cc79f);
+  --on-accent: light-dark(#ffffff, #12201a);
+  --danger: light-dark(#a8322a, #f0958d);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+h2 span,
+.empty {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button,
+#title {
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+#title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+button {
+  padding: 0 1rem;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+label {
+  display: flex;
+  flex: 1;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+}
+
+label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+#completed-tasks label span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.delete {
+  background: none;
+  color: var(--danger);
+}
+
+#error {
+  color: var(--danger);
+}

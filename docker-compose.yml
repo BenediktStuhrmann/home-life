@@ -1,0 +1,15 @@
+name: home-life
+
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      # There is no login, so only this computer can connect by default.
+      - "${HOME_LIFE_BIND:-127.0.0.1}:${HOME_LIFE_HOST_PORT:-8099}:8099"
+    volumes:
+      - home-life-data:/data
+
+volumes:
+  home-life-data:

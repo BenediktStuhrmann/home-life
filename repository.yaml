@@ -1,0 +1,6 @@
+# Home Assistant App repository metadata. It has to sit at the root of the Git
+# repository; the app itself lives in home-assistant-app/.
+name: Home Life
+maintainer: Benedikt Stuhrmann
+# Add once the repository is hosted:
+# url: https://github.com/<owner>/home-life
