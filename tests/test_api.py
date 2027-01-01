@@ -136,8 +136,8 @@ def test_health(client: TestClient, settings: Settings) -> None:
 def test_ui_is_served_with_relative_urls(client: TestClient) -> None:
     page = client.get("/")
     assert page.status_code == 200
-    assert 'src="app.js"' in page.text
-    assert 'href="style.css"' in page.text
+    assert 'new URL("app.js"' in page.text
+    assert 'new URL("style.css"' in page.text
     script = client.get("/app.js")
     assert "javascript" in script.headers["content-type"]
     assert '"/api' not in script.text

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Fix static asset loading when the web UI is opened through a Home Assistant ingress URL without a trailing slash.
+
 ## 0.3.1
 
 - Fix API URL resolution when the web UI is opened through a Home Assistant ingress path.
