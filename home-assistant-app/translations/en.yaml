@@ -1,0 +1,24 @@
+configuration:
+  mqtt_enabled:
+    name: Connect to Home Assistant over MQTT
+    description: Creates the Home Life sensors and button in Home Assistant. Needs an MQTT broker and the MQTT integration.
+  mqtt_host:
+    name: MQTT broker host
+    description: Keep core-mosquitto for the Mosquitto broker app. Otherwise the name or IP address of your broker.
+  mqtt_port:
+    name: MQTT broker port
+    description: Usually 1883. The connection is not encrypted.
+  mqtt_username:
+    name: MQTT username
+    description: For the Mosquitto broker app, a Home Assistant user or a login from its configuration.
+  mqtt_password:
+    name: MQTT password
+  mqtt_discovery_prefix:
+    name: MQTT discovery prefix
+    description: Must match the discovery prefix of the MQTT integration, which is homeassistant by default.
+  mqtt_instance_id:
+    name: Instance ID
+    description: Used in MQTT topics and entity IDs. Changing it creates a new device. Letters, digits, _ and - only.
+  mqtt_device_name:
+    name: Device name
+    description: The name of the device in Home Assistant.

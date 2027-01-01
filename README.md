@@ -64,6 +64,7 @@ On Linux or macOS, activate with `source .venv/bin/activate`.
 | `HOME_LIFE_HOST` | `127.0.0.1` | Listen address; `0.0.0.0` opens it to the network, see the warning above |
 | `HOME_LIFE_PORT` | `8099` | Listen port |
 | `HOME_LIFE_ALLOWED_CLIENTS` | empty (everyone) | Comma-separated IP addresses that may connect, besides loopback |
+| `HOME_LIFE_OPTIONS_FILE` | empty (no MQTT) | JSON file with the [`mqtt_*` options](docs/home-assistant-mqtt.md#options); set by the Home Assistant App |
 
 ## Test
 
@@ -132,9 +133,18 @@ completed, then 100, also after archiving.
 - `src/home_life/schedule.py`: the format of planned dates.
 - `src/home_life/static/`: the browser UI. `presentation.js` has the logic that works
   without a browser, including the addresses and headings of all pages.
+- `src/home_life/mqtt/`: the optional Home Assistant connection. `messages.py` builds the
+  messages, `bridge.py` sends them and executes commands.
 - `home-assistant-app/`: Home Assistant packaging. Its `app/` folder is a generated
   copy; run `python scripts/sync_home_assistant_app.py` after changing `src/` or
   `requirements.txt`.
+
+## Use it from Home Assistant
+
+With MQTT turned on in the options of the Home Assistant App, Home Assistant discovers
+sensors for tasks and goals and a button that completes the next task. Everything is set up
+in the Home Assistant UI, without copying files. Steps and details are in
+[docs/home-assistant-mqtt.md](docs/home-assistant-mqtt.md).
 
 ## Install in Home Assistant later
 

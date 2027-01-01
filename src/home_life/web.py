@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import sqlite3
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from home_life.database import Database
 from home_life.goals.api import create_goal_router
 from home_life.goals.repository import GoalRepository
+from home_life.mqtt.bridge import MqttBridge
 from home_life.settings import Settings
 from home_life.tasks.api import create_task_router, handle_task_errors
 from home_life.tasks.repository import TaskRepository
@@ -35,9 +38,18 @@ class RevalidatedStaticFiles(StaticFiles):
 def create_app(settings: Settings) -> FastAPI:
     database = Database(settings.database_path)
     database.migrate()
+    tasks = TaskRepository(database)
+    goals = GoalRepository(database)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        bridge = _start_mqtt(settings, database, tasks, goals)
+        yield
+        if bridge:
+            await asyncio.to_thread(bridge.stop)
 
     # The interactive docs pages load assets from a CDN, so they stay disabled.
-    app = FastAPI(title="Home Life", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Home Life", docs_url=None, redoc_url=None, lifespan=lifespan)
     if settings.allowed_clients:
         _restrict_clients(app, settings.allowed_clients | LOOPBACK)
 
@@ -50,12 +62,26 @@ def create_app(settings: Settings) -> FastAPI:
             raise HTTPException(503, "Database unavailable") from error
         return {"status": "ok"}
 
-    tasks = TaskRepository(database)
     handle_task_errors(app)
     app.include_router(create_task_router(tasks))
-    app.include_router(create_goal_router(GoalRepository(database), tasks))
+    app.include_router(create_goal_router(goals, tasks))
     app.mount("/", RevalidatedStaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
+
+
+def _start_mqtt(
+    settings: Settings, database: Database, tasks: TaskRepository, goals: GoalRepository
+) -> MqttBridge | None:
+    if settings.mqtt is None:
+        return None
+    try:
+        bridge = MqttBridge(settings.mqtt, tasks, goals)
+        bridge.start()
+    except Exception:
+        logger.exception("MQTT could not be started; continuing without it")
+        return None
+    database.on_change = bridge.refresh
+    return bridge
 
 
 def _restrict_clients(app: FastAPI, allowed: frozenset[str]) -> None:

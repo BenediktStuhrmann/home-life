@@ -34,6 +34,9 @@ updates** in the store's three-dot menu. The app appears under local apps.
   `HOME_LIFE_PORT` in `config.yaml` together. It is a packaging setting, not an
   option in the Home Assistant UI, because Home Assistant reads `ingress_port`
   from the app metadata.
+- **Entities:** with MQTT turned on in the **Configuration** tab, Home Assistant discovers
+  sensors and a button by itself. No files have to be copied. See
+  [Home Life entities in Home Assistant](../docs/home-assistant-mqtt.md).
 - **Data:** SQLite database at `/data/home-life.db`. The Supervisor keeps `/data`
   across restarts and updates and includes it in backups. Uninstalling the app
   can delete it.
@@ -67,4 +70,7 @@ before the first install:
 - The `io.hass.type="app"` label. Older versions used `addon`.
 - That ingress requests arrive from `172.30.32.2`. If the panel shows
   "Client not allowed", `HOME_LIFE_ALLOWED_CLIENTS` in the Dockerfile is wrong.
+- The option types in `schema`, the files in `translations/`, and that the Supervisor
+  writes the options to `/data/options.json`.
+- That the Mosquitto app is reachable as `core-mosquitto`.
 - Build time and memory use on a Yellow.

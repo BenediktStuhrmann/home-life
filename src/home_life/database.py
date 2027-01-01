@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
@@ -45,6 +45,8 @@ MIGRATIONS: tuple[str, ...] = (
 class Database:
     def __init__(self, path: Path) -> None:
         self._path = path
+        # Called after every committed change of data. Must neither block nor fail.
+        self.on_change: Callable[[], None] = lambda: None
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
@@ -59,9 +61,13 @@ class Database:
             connection.execute("BEGIN IMMEDIATE")
             yield connection
             connection.execute("COMMIT")
+            # Counted per connection, and every transaction has its own.
+            changed = connection.total_changes > 0
         finally:
             # Closing discards a transaction that was not committed.
             connection.close()
+        if changed:
+            self.on_change()
 
     def migrate(self) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)

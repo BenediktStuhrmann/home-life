@@ -3,12 +3,13 @@
 FROM python:3.13-slim
 
 # HOME_LIFE_PORT comes from config.yaml. Only the ingress proxy may connect,
-# because Home Assistant handles the login.
+# because Home Assistant handles the login. The Supervisor writes the options file.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     HOME_LIFE_HOST=0.0.0.0 \
     HOME_LIFE_DATA_DIR=/data \
-    HOME_LIFE_ALLOWED_CLIENTS=172.30.32.2
+    HOME_LIFE_ALLOWED_CLIENTS=172.30.32.2 \
+    HOME_LIFE_OPTIONS_FILE=/data/options.json
 
 WORKDIR /app
 COPY app/requirements.txt .

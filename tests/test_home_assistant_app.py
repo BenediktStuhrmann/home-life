@@ -5,6 +5,8 @@ from pathlib import Path
 
 import yaml
 
+from home_life.settings import MqttSettings
+
 ROOT = Path(__file__).parent.parent
 APP = ROOT / "home-assistant-app"
 CONFIG = yaml.safe_load((APP / "config.yaml").read_text(encoding="utf-8"))
@@ -33,6 +35,17 @@ def test_ingress_port_matches_app_port() -> None:
 def test_versions_match() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert CONFIG["version"] == project["project"]["version"]
+
+
+def test_mqtt_options() -> None:
+    options = CONFIG["options"]
+    assert options.keys() == CONFIG["schema"].keys()
+    assert MqttSettings.from_options(options) is None, "MQTT must be off by default"
+    enabled = MqttSettings.from_options({**options, "mqtt_enabled": True})
+    assert enabled == MqttSettings("core-mosquitto")
+    for language in ("en", "de"):
+        text = (APP / "translations" / f"{language}.yaml").read_text(encoding="utf-8")
+        assert yaml.safe_load(text)["configuration"].keys() == options.keys()
 
 
 def test_repository_metadata_is_at_the_git_root() -> None:
