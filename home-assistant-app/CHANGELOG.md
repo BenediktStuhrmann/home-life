@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Fix API URL resolution when the web UI is opened through a Home Assistant ingress path.
+
 ## 0.3.0
 
 - Over MQTT, every task and every goal that is not archived is now a switch in Home

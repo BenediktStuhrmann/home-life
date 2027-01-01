@@ -42,8 +42,17 @@ class RequestError extends Error {
   }
 }
 
+function apiUrl(path) {
+  // Home Assistant ingress may serve us below a path without a trailing slash.
+  // Build API URLs from that mount point instead of resolving against the HA root.
+  const mountPath = window.location.pathname.endsWith("/")
+    ? window.location.pathname
+    : `${window.location.pathname}/`;
+  return new URL(path.replace(/^\/+/, ""), `${window.location.origin}${mountPath}`);
+}
+
 async function request(path, method = "GET", body) {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     method,
     headers: body ? { "Content-Type": "application/json" } : {},
     body: body && JSON.stringify(body),
