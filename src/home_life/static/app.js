@@ -600,17 +600,25 @@ function render() {
 
 /* Start */
 
-window.addEventListener("hashchange", () => {
-  // Already on screen if the app itself navigated and rendered.
-  if (shownHash === location.hash) return;
-  notice.textContent = "";
-  render();
+function start() {
+  window.addEventListener("hashchange", () => {
+    // Already on screen if the app itself navigated and rendered.
+    if (shownHash === location.hash) return;
+    notice.textContent = "";
+    render();
+    run(async () => {});
+  });
+
+  // "Noch X Tage" must be right when a page that stayed open is looked at the next day.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) render();
+  });
+
   run(async () => {});
-});
+}
 
-// "Noch X Tage" must be right when a page that stayed open is looked at the next day.
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) render();
-});
-
-run(async () => {});
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", start, { once: true });
+} else {
+  start();
+}

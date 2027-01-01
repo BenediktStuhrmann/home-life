@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "home-life"
-version = "0.3.3"
+version = "0.3.4"
 description = "Self-hosted household task list"
 requires-python = ">=3.11"
 dynamic = ["dependencies"]

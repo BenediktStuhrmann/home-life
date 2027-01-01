@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4
+
+- Start the web UI only after the document is ready, avoiding ingress timing errors.
+
 ## 0.3.3
 
 - Serve ingress-aware asset URLs from the Home Life HTML entry point.
