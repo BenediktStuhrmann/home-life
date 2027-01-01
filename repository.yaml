@@ -2,5 +2,4 @@
 # repository; the app itself lives in home-assistant-app/.
 name: Home Life
 maintainer: Benedikt Stuhrmann
-# Add once the repository is hosted:
-# url: https://github.com/<owner>/home-life
+url: https://github.com/BenediktStuhrmann/home-life
