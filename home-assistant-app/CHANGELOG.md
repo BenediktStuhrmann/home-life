@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5
+
+- Add a versioned query string to web assets so Home Assistant ingress cannot reuse an old UI bundle.
+
 ## 0.3.4
 
 - Start the web UI only after the document is ready, avoiding ingress timing errors.
