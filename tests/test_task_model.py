@@ -2,7 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from home_life.tasks.model import MAX_TITLE_LENGTH, Task
+from home_life.tasks.model import Task
+from home_life.titles import MAX_TITLE_LENGTH
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 LATER = NOW + timedelta(hours=1)

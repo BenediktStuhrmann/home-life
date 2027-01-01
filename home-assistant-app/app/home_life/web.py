@@ -4,20 +4,32 @@ import logging
 import sqlite3
 from collections.abc import Awaitable, Callable
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from home_life.database import Database
+from home_life.goals.api import create_goal_router
+from home_life.goals.repository import GoalRepository
 from home_life.settings import Settings
-from home_life.tasks.api import create_task_router
+from home_life.tasks.api import create_task_router, handle_task_errors
 from home_life.tasks.repository import TaskRepository
 
 STATIC_DIR = Path(__file__).parent / "static"
 LOOPBACK = frozenset({"127.0.0.1", "::1"})
 
 logger = logging.getLogger(__name__)
+
+
+class RevalidatedStaticFiles(StaticFiles):
+    """Make browsers check for updates, so an upgrade never mixes old and new UI files."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -38,8 +50,11 @@ def create_app(settings: Settings) -> FastAPI:
             raise HTTPException(503, "Database unavailable") from error
         return {"status": "ok"}
 
-    app.include_router(create_task_router(TaskRepository(database)))
-    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+    tasks = TaskRepository(database)
+    handle_task_errors(app)
+    app.include_router(create_task_router(tasks))
+    app.include_router(create_goal_router(GoalRepository(database), tasks))
+    app.mount("/", RevalidatedStaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
 
 

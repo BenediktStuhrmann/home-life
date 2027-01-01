@@ -1,4 +1,5 @@
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,16 +8,6 @@ from fastapi.testclient import TestClient
 
 from home_life.settings import Settings
 from home_life.web import create_app
-
-
-@pytest.fixture
-def settings(tmp_path: Path) -> Settings:
-    return Settings(data_dir=tmp_path / "data")
-
-
-@pytest.fixture
-def client(settings: Settings) -> TestClient:
-    return TestClient(create_app(settings))
 
 
 def create(client: TestClient, title: str) -> dict:
@@ -38,7 +29,14 @@ def titles(client: TestClient) -> list[str]:
 def test_create_and_list(client: TestClient) -> None:
     assert client.get("/api/tasks").json() == {"tasks": []}
     task = create(client, "  Buy milk ")
-    assert task.keys() == {"id", "title", "completed", "created_at", "completed_at"}
+    assert task.keys() == {
+        "id", "title", "completed", "created_at", "completed_at", "goal_id", "due_date",
+        "scheduled_at", "show_in_todos",
+    }  # fmt: skip
+    assert task["goal_id"] is None
+    assert task["due_date"] is None
+    assert task["scheduled_at"] is None
+    assert task["show_in_todos"] is True
     assert task["title"] == "Buy milk"
     assert task["completed"] is False
     assert task["completed_at"] is None
@@ -54,9 +52,12 @@ def test_complete_and_reopen(client: TestClient) -> None:
     assert set_completed(client, task, False) == task
 
 
-def test_open_tasks_come_first_then_latest_completed(client: TestClient) -> None:
+def test_open_tasks_come_first_then_latest_completed(
+    client: TestClient, wait_for_clock: Callable[[], None]
+) -> None:
     a, b, _, _ = [create(client, title) for title in "abcd"]
     set_completed(client, a, True)
+    wait_for_clock()
     set_completed(client, b, True)
     assert titles(client) == ["c", "d", "b", "a"]
 
@@ -77,6 +78,7 @@ def test_delete(client: TestClient) -> None:
         {"title": "x" * 201},
         {"title": 5},
         {"title": "ok", "unknown": 1},
+        {"title": "ok", "show_in_todos": "yes"},
     ],
 )
 def test_invalid_create_is_rejected(client: TestClient, body: dict) -> None:
@@ -86,8 +88,19 @@ def test_invalid_create_is_rejected(client: TestClient, body: dict) -> None:
 
 def test_invalid_update_is_rejected(client: TestClient) -> None:
     task = create(client, "Buy milk")
-    for body in ({}, {"completed": "yes"}, {"completed": None}):
+    for body in (
+        {},
+        {"completed": "yes"},
+        {"completed": None},
+        {"title": None},
+        {"title": "  "},
+        {"title": "x" * 201},
+        {"due_date": "tomorrow"},
+        {"show_in_todos": None},
+        {"title": "ok", "unknown": 1},
+    ):
         assert client.patch(f"/api/tasks/{task['id']}", json=body).status_code == 422
+    assert client.get("/api/tasks").json() == {"tasks": [task]}
 
 
 def test_unknown_task(client: TestClient) -> None:
@@ -128,6 +141,8 @@ def test_ui_is_served_with_relative_urls(client: TestClient) -> None:
     script = client.get("/app.js")
     assert "javascript" in script.headers["content-type"]
     assert '"/api' not in script.text
+    assert "javascript" in client.get("/presentation.js").headers["content-type"]
+    assert "Vorhaben" not in page.text + script.text
 
 
 @pytest.mark.parametrize(

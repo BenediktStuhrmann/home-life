@@ -2,4 +2,4 @@
 
 ## 0.1.0
 
-- First version: create, complete, reopen and delete tasks.
+- First version: tasks and goals (Ziele) with deadlines, planned dates and progress.

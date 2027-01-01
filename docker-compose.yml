@@ -6,8 +6,9 @@ services:
     init: true
     restart: unless-stopped
     ports:
-      # There is no login, so only this computer can connect by default.
-      - "${HOME_LIFE_BIND:-127.0.0.1}:${HOME_LIFE_HOST_PORT:-8099}:8099"
+      # There is no login: every device on the network can connect by default.
+      # HOME_LIFE_BIND=127.0.0.1 restricts access to this computer.
+      - "${HOME_LIFE_BIND:-0.0.0.0}:${HOME_LIFE_HOST_PORT:-8099}:8099"
     volumes:
       - home-life-data:/data
 

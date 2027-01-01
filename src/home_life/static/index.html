@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,26 +11,190 @@
     <script src="app.js" type="module"></script>
   </head>
   <body>
+    <header class="site-header">
+      <p class="brand">Home Life</p>
+      <nav class="tabs" aria-label="Hauptnavigation">
+        <a id="nav-todos" href="#/tasks">To-dos</a>
+        <a id="nav-goals" href="#/goals">Ziele</a>
+      </nav>
+    </header>
+
     <main>
-      <h1>Home Life</h1>
+      <nav id="breadcrumb" aria-label="Pfad" hidden><ol></ol></nav>
+      <p id="error" class="message" role="alert" hidden></p>
+      <p id="notice" class="message" role="status"></p>
+      <p id="loading">Wird geladen …</p>
 
-      <form id="add-form">
-        <input id="title" name="title" aria-label="New task" placeholder="What needs doing?"
-               maxlength="200" autocomplete="off" required>
-        <button type="submit">Add</button>
-      </form>
-      <p id="error" role="alert" hidden></p>
+      <div id="todos-page" hidden>
+        <div class="page-head">
+          <h1 tabindex="-1">To-dos</h1>
+          <a class="button" href="#/tasks/new">+ Neues To-do</a>
+        </div>
+        <p class="intro">Was ansteht: einzelne To-dos sowie Schritte und Ziele, die als To-do angezeigt werden.</p>
+        <div id="todos-empty" class="empty" hidden>
+          <p></p>
+          <a class="button" href="#/tasks/new">Neues To-do anlegen</a>
+        </div>
+        <section id="todos-open">
+          <h2>Offen <span class="count"></span></h2>
+          <ul class="cards"></ul>
+        </section>
+        <section id="todos-completed">
+          <h2>Erledigt <span class="count"></span></h2>
+          <ul class="cards"></ul>
+        </section>
+      </div>
 
-      <section aria-labelledby="open-heading">
-        <h2 id="open-heading">Open <span id="open-count"></span></h2>
-        <ul id="open-tasks"></ul>
-        <p id="open-empty" class="empty" hidden>Nothing to do.</p>
-      </section>
+      <div id="goals-page" hidden>
+        <div class="page-head">
+          <h1 tabindex="-1">Ziele</h1>
+          <a class="button" href="#/goals/new">+ Neues Ziel</a>
+        </div>
+        <p class="intro">Was ihr erreichen wollt. Jedes Ziel kann eigene Schritte haben.</p>
+        <div id="goals-empty" class="empty" hidden>
+          <p>Noch keine Ziele. Legt ein Ziel an und teilt es danach in Schritte auf.</p>
+          <a class="button" href="#/goals/new">Erstes Ziel anlegen</a>
+        </div>
+        <section id="goals-active">
+          <h2>Aktiv <span class="count"></span></h2>
+          <ul class="cards"></ul>
+        </section>
+        <section id="goals-completed">
+          <h2>Abgeschlossen <span class="count"></span></h2>
+          <ul class="cards"></ul>
+        </section>
+        <section id="goals-archived">
+          <h2>Archiviert <span class="count"></span></h2>
+          <ul class="cards"></ul>
+        </section>
+      </div>
 
-      <section id="completed-section" aria-labelledby="completed-heading" hidden>
-        <h2 id="completed-heading">Completed <span id="completed-count"></span></h2>
-        <ul id="completed-tasks"></ul>
-      </section>
+      <div id="goal-page" hidden>
+        <!-- Filled by app.js. -->
+        <header id="goal-header"></header>
+        <section class="steps" aria-labelledby="steps-heading">
+          <div class="page-head">
+            <h2 id="steps-heading">Schritte</h2>
+            <a id="add-step" class="button">+ Schritt hinzufügen</a>
+          </div>
+          <p id="steps-intro" class="intro"></p>
+          <p id="steps-empty" class="empty" hidden></p>
+          <section id="steps-open">
+            <h3>Offen <span class="count"></span></h3>
+            <ul class="cards"></ul>
+          </section>
+          <section id="steps-completed">
+            <h3>Erledigt <span class="count"></span></h3>
+            <ul class="cards"></ul>
+          </section>
+        </section>
+      </div>
+
+      <!-- One form at a time, always below its own heading. -->
+      <div id="form-page" hidden>
+        <h1 tabindex="-1"></h1>
+        <p id="form-context" class="context"></p>
+        <div id="form-slot"></div>
+      </div>
     </main>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-text">
+      <form method="dialog">
+        <h2 id="delete-heading"></h2>
+        <p id="delete-text"></p>
+        <div class="form-actions">
+          <button value="delete" class="danger-solid">Endgültig löschen</button>
+          <button value="cancel" class="secondary" autofocus>Abbrechen</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="task-form">
+      <form class="editor">
+        <fieldset>
+          <legend>Was ist zu tun?</legend>
+          <label for="title">Titel <span class="note">(Pflichtfeld)</span></label>
+          <input id="title" name="title" maxlength="200" autocomplete="off" required
+                 aria-describedby="duplicate-hint">
+          <p id="duplicate-hint" class="duplicate-hint" role="status"></p>
+        </fieldset>
+        <fieldset data-section="goal">
+          <legend>Zugehöriges Ziel</legend>
+          <label for="goal_id">Ziel <span class="note">(optional)</span></label>
+          <select id="goal_id" name="goal_id" aria-describedby="goal-help"></select>
+          <p id="goal-help" class="help">Mit einem Ziel wird das To-do zu einem Schritt dieses Ziels und zählt zu dessen Fortschritt.</p>
+        </fieldset>
+        <div data-dates></div>
+        <fieldset data-section="visibility">
+          <legend>Sichtbarkeit</legend>
+          <label class="check">
+            <input name="show_in_todos" type="checkbox" aria-describedby="show-help">
+            Als To-do anzeigen
+          </label>
+          <p id="show-help" class="help">An: Der Schritt steht auch auf der Seite „To-dos“. Aus: Er steht nur auf der Seite seines Ziels.</p>
+        </fieldset>
+        <div class="form-actions">
+          <button type="submit" data-submit>Speichern</button>
+          <button type="submit" class="secondary" data-more>Speichern und weiteren Schritt hinzufügen</button>
+          <button type="button" class="secondary" data-cancel>Abbrechen</button>
+        </div>
+      </form>
+    </template>
+
+    <template id="goal-form">
+      <form class="editor">
+        <fieldset>
+          <legend>Was wollt ihr erreichen?</legend>
+          <label for="title">Titel <span class="note">(Pflichtfeld)</span></label>
+          <input id="title" name="title" maxlength="200" autocomplete="off" required>
+          <label for="description">Beschreibung <span class="note">(optional)</span></label>
+          <textarea id="description" name="description" rows="4" maxlength="2000"
+                    aria-describedby="description-help"></textarea>
+          <p id="description-help" class="help">Zum Beispiel: Woran erkennt ihr, dass das Ziel erreicht ist?</p>
+        </fieldset>
+        <div data-dates></div>
+        <fieldset>
+          <legend>Sichtbarkeit</legend>
+          <label class="check">
+            <input name="show_in_todos" type="checkbox" aria-describedby="show-help">
+            Als To-do anzeigen
+          </label>
+          <p id="show-help" class="help">An: Das Ziel selbst steht auch auf der Seite „To-dos“ und lässt sich dort abschließen. Seine Schritte haben eine eigene Einstellung.</p>
+        </fieldset>
+        <fieldset data-section="status">
+          <legend>Status</legend>
+          <label for="status">Status des Ziels</label>
+          <select id="status" name="status" aria-describedby="status-help"></select>
+          <p id="status-help" class="help">Archivierte Ziele bleiben erhalten, stehen aber nicht auf der Seite „To-dos“.</p>
+        </fieldset>
+        <div class="form-actions">
+          <button type="submit" data-submit>Ziel speichern</button>
+          <button type="button" class="secondary" data-cancel>Abbrechen</button>
+        </div>
+      </form>
+    </template>
+
+    <!-- Replaces the data-dates element of both forms. -->
+    <template id="dates-section">
+      <fieldset>
+        <legend>Wann?</legend>
+        <p class="help">Beides ist optional und lässt sich zusammen angeben.</p>
+        <div class="dates">
+          <div>
+            <label for="due_date">Fällig bis</label>
+            <input id="due_date" name="due_date" type="date" aria-describedby="due-help">
+            <p id="due-help" class="help"></p>
+          </div>
+          <div>
+            <label for="scheduled_date">Termin am</label>
+            <input id="scheduled_date" name="scheduled_date" type="date" aria-describedby="scheduled-help">
+            <p id="scheduled-help" class="help">Der konkrete Tag, für den es geplant ist.</p>
+            <label for="scheduled_time">Uhrzeit des Termins</label>
+            <input id="scheduled_time" name="scheduled_time" type="time" aria-describedby="time-help">
+            <p id="time-help" class="help">Optional, sobald ein Termin gewählt ist.</p>
+          </div>
+        </div>
+      </fieldset>
+    </template>
   </body>
 </html>
