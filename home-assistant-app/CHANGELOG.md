@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Over MQTT, every task and every goal that is not archived is now a switch in Home
+  Assistant: off is open, on is completed. Each can be ticked off or reopened there.
+
 ## 0.2.0
 
 - Optional MQTT connection: Home Assistant discovers sensors for tasks and goals and a

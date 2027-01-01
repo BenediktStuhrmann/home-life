@@ -1,7 +1,7 @@
 configuration:
   mqtt_enabled:
     name: Über MQTT mit Home Assistant verbinden
-    description: Legt die Sensoren und die Taste von Home Life in Home Assistant an. Benötigt einen MQTT-Broker und die MQTT-Integration.
+    description: Legt die Sensoren und die Taste von Home Life sowie einen Schalter je Aufgabe und Ziel in Home Assistant an. Benötigt einen MQTT-Broker und die MQTT-Integration.
   mqtt_host:
     name: MQTT-Broker
     description: Für die App „Mosquitto broker“ core-mosquitto beibehalten. Sonst Name oder IP-Adresse deines Brokers.

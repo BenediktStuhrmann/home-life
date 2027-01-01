@@ -142,9 +142,37 @@ completed, then 100, also after archiving.
 ## Use it from Home Assistant
 
 With MQTT turned on in the options of the Home Assistant App, Home Assistant discovers
-sensors for tasks and goals and a button that completes the next task. Everything is set up
-in the Home Assistant UI, without copying files. Steps and details are in
-[docs/home-assistant-mqtt.md](docs/home-assistant-mqtt.md).
+sensors, a button that completes the next task, and a switch for each task and goal to tick
+it off. Everything is set up in the Home Assistant UI, without copying files. Steps and open
+questions are in [docs/home-assistant-mqtt.md](docs/home-assistant-mqtt.md).
+
+### Recommended dashboard card
+
+For a dashboard list that automatically includes new Home Life tasks and goals, install the
+HACS frontend card **auto-entities** once and configure it to find the switches dynamically.
+The regular `entities` and `entity-filter` cards need a fixed entity list, so new tasks would
+otherwise have to be added to the card manually.
+
+Use a card like this in the dashboard UI's **Manual** card editor:
+
+```yaml
+type: custom:auto-entities
+card:
+  type: entities
+  title: Offene Aufgaben und Ziele
+  show_header_toggle: false
+filter:
+  include:
+    - entity_id: switch.home_life_task_*
+      state: "off"
+    - entity_id: switch.home_life_goal_*
+      state: "off"
+  exclude: []
+show_empty: false
+```
+
+This keeps only open items visible; checking one off removes it from the card. The Home Life
+device page still shows all discovered items, including completed ones.
 
 ## Install in Home Assistant later
 

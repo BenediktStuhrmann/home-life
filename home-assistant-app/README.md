@@ -35,8 +35,8 @@ updates** in the store's three-dot menu. The app appears under local apps.
   option in the Home Assistant UI, because Home Assistant reads `ingress_port`
   from the app metadata.
 - **Entities:** with MQTT turned on in the **Configuration** tab, Home Assistant discovers
-  sensors and a button by itself. No files have to be copied. See
-  [Home Life entities in Home Assistant](../docs/home-assistant-mqtt.md).
+  sensors, a button and a switch for each task and goal by itself. No
+  files have to be copied. See [Home Life entities in Home Assistant](../docs/home-assistant-mqtt.md).
 - **Data:** SQLite database at `/data/home-life.db`. The Supervisor keeps `/data`
   across restarts and updates and includes it in backups. Uninstalling the app
   can delete it.

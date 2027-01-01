@@ -1,7 +1,7 @@
 configuration:
   mqtt_enabled:
     name: Connect to Home Assistant over MQTT
-    description: Creates the Home Life sensors and button in Home Assistant. Needs an MQTT broker and the MQTT integration.
+    description: Creates the Home Life sensors, a button and a switch for each task and goal in Home Assistant. Needs an MQTT broker and the MQTT integration.
   mqtt_host:
     name: MQTT broker host
     description: Keep core-mosquitto for the Mosquitto broker app. Otherwise the name or IP address of your broker.
