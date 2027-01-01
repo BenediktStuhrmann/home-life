@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import logging
 import sqlite3
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -9,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from home_life.database import Database
@@ -21,6 +22,7 @@ from home_life.tasks.api import create_task_router, handle_task_errors
 from home_life.tasks.repository import TaskRepository
 
 STATIC_DIR = Path(__file__).parent / "static"
+INDEX_HTML = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
 LOOPBACK = frozenset({"127.0.0.1", "::1"})
 
 logger = logging.getLogger(__name__)
@@ -65,6 +67,14 @@ def create_app(settings: Settings) -> FastAPI:
     handle_task_errors(app)
     app.include_router(create_task_router(tasks))
     app.include_router(create_goal_router(goals, tasks))
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def index(request: Request) -> HTMLResponse:
+        ingress_path = request.headers.get("X-Ingress-Path", "").strip().rstrip("/")
+        if ingress_path and not ingress_path.startswith("/"):
+            ingress_path = ""
+        base_path = html.escape(ingress_path or ".", quote=True)
+        return HTMLResponse(INDEX_HTML.replace("__HOME_LIFE_BASE_PATH__", base_path))
+
     app.mount("/", RevalidatedStaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
 

@@ -6,21 +6,10 @@
     <meta name="color-scheme" content="light dark">
     <title>Home Life</title>
     <link rel="icon" href="data:,">
-    <script>
-      // Home Assistant ingress can expose this page without a trailing slash.
-      // Resolve static assets from the actual ingress mount instead of the HA root.
-      const mountPath = window.location.pathname.endsWith("/")
-        ? window.location.pathname
-        : `${window.location.pathname}/`;
-      const stylesheet = document.createElement("link");
-      stylesheet.rel = "stylesheet";
-      stylesheet.href = new URL("style.css", `${window.location.origin}${mountPath}`);
-      document.head.append(stylesheet);
-      const appScript = document.createElement("script");
-      appScript.type = "module";
-      appScript.src = new URL("app.js", `${window.location.origin}${mountPath}`);
-      document.head.append(appScript);
-    </script>
+    <!-- The server replaces this with the Home Assistant ingress mount path. -->
+    <base href="__HOME_LIFE_BASE_PATH__/">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" type="module"></script>
   </head>
   <body>
     <header class="site-header">
